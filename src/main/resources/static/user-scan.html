@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Nexus Library</title>
+<script src="/js/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="/api.js" ></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --dark-bg: #0f172a;
+            --glass-bg: rgba(15, 23, 42, 0.8);
+            --glass-edge: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-soft: #94a3b8;
+            --text-muted: #64748b;
+            --accent-success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('./assets/qrbg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ----- Professional Navbar ----- */
+        nav {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 8%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass-edge);
+        }
+
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 0.5rem; }
+
+        .btn-nav {
+            text-decoration: none;
+            color: var(--text-soft);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-nav:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .btn-nav.active {
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-logout {
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+        }
+
+        /* ----- Dashboard Header ----- */
+        .hero {
+            padding: 4rem 8% 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            color: var(--text-soft);
+            font-size: 1rem;
+        }
+
+        /* ----- Stats Row ----- */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            padding: 0 8% 3rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-edge);
+            padding: 1.5rem;
+            border-radius: 16px;
+        }
+
+        .stat-card label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-card .trend {
+            font-size: 0.75rem;
+            color: var(--accent-success);
+            margin-top: 0.5rem;
+        }
+
+        /* ----- Action Grid ----- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            padding: 0 8% 5rem;
+            flex: 1;
+        }
+
+        .action-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-edge);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.6);
+            border-color: var(--primary);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-card h3 {
+            font-size: 1.25rem;
+            color: white;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-card p {
+            font-size: 0.9rem;
+            color: var(--text-soft);
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ----- Footer ----- */
+        footer {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            border-top: 1px solid var(--glass-edge);
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem 5%; }
+            .hero, .stats-container, .main-grid { padding-left: 5%; padding-right: 5%; }
+        }
+        /* Table Container */
+/* Table Container - Updated for dark theme */
+.table-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 5%;
+    overflow-x: auto;
+}
+
+/* Data Table - Dark theme */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-edge);
+    border-radius: 16px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-main);
+    overflow: hidden;
+}
+
+/* Table Header */
+.data-table thead {
+    background: rgba(99, 102, 241, 0.1);
+    border-bottom: 1px solid var(--glass-edge);
+}
+
+.data-table th {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+/* Table Body */
+.data-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background-color 0.2s ease;
+}
+
+.data-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.data-table td {
+    padding: 1rem 1.5rem;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+/* Status Badges - Updated for dark theme */
+.status-badge {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 100px;
+    letter-spacing: 0.02em;
+}
+
+.status-available {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.status-unavailable {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* Action Buttons Container */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-start;
+}
+
+/* Button Styles - Updated for dark theme */
+.btn-small {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.btn-edit {
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--primary);
+    border-color: rgba(99, 102, 241, 0.2);
+}
+
+.btn-edit:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.btn-book {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+
+.btn-book:hover {
+    background: #ef4444;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btn-small:active {
+    transform: translateY(0);
+}
+
+/* Fix column order - The JavaScript has incorrect column mapping */
+/* The row template should be updated to match header order */
+/* Current header: Author, Genre, Title, Language, Availability, Actions */
+/* Current row: title, author, genre, language, availability, actions */
+
+/* Remove the conflicting white background */
+.data-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.data-table tbody tr:nth-child(even):hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+/* Responsive Design */
+@media screen and (max-width: 1024px) {
+    .data-table th,
+    .data-table td {
+        padding: 0.875rem 1rem;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .table-container {
+        padding: 0 1rem;
+    }
+    
+    .data-table th {
+        padding: 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .data-table td {
+        padding: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        min-width: 80px;
+        font-size: 0.7rem;
+    }
+
+    .btn-small {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.7rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+}
+
+/* Loading State */
+.data-table tbody tr.loading td {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* Empty State */
+.data-table tbody tr.empty-state td {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+/* QR Scanner Container */
+#reader {
+    width: 100%;
+    max-width: 500px;
+    margin: 2rem auto;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-edge);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Scanner area styling */
+#reader video {
+    border-radius: 16px !important;
+    width: 100% !important;
+    height: auto !important;
+}
+
+#reader__scan_region {
+    position: relative;
+    min-height: 300px;
+    background: var(--dark-bg);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+#reader__dashboard {
+    padding: 20px 0 0 !important;
+}
+
+#reader__dashboard_section {
+    padding: 0 !important;
+}
+
+#reader__dashboard_section_csr button {
+    background: var(--primary) !important;
+    color: white !important;
+    border: none !important;
+    padding: 12px 24px !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    border: 1px solid transparent !important;
+}
+
+#reader__dashboard_section_csr button:hover {
+    background: #4f52e0 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3) !important;
+}
+
+#reader__dashboard_section_csr span {
+    color: var(--text-soft) !important;
+    margin: 0 10px !important;
+}
+
+#reader__dashboard_section_swaplink {
+    color: var(--primary) !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+}
+
+/* Table Container */
+#qr-details-table {
+    width: 90%;
+    max-width: 1200px;
+    margin: 2rem auto;
+    border-collapse: collapse;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-edge);
+    border-radius: 16px;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, sans-serif;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Table Header */
+#qr-details-table thead {
+    background: rgba(99, 102, 241, 0.15);
+    border-bottom: 1px solid var(--glass-edge);
+}
+
+#qr-details-table th {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+/* Table Body */
+#qr-details-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background-color 0.2s ease;
+}
+
+#qr-details-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+#qr-details-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+#qr-details-table td {
+    padding: 1rem 1.5rem;
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+/* Zebra striping */
+#qr-details-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+#qr-details-table tbody tr:nth-child(even):hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+/* Confirm Button */
+.btn-confirm {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.02em;
+}
+
+.btn-confirm:hover {
+    background: #10b981;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-confirm:active {
+    transform: translateY(0);
+}
+
+/* Empty state for table */
+#qr-details-table tbody:empty::after {
+    content: "No books scanned yet";
+    display: block;
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* Scanner overlay/instructions */
+.scanner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 2px solid var(--primary);
+    border-radius: 16px;
+    pointer-events: none;
+    box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.5);
+    z-index: 10;
+}
+
+.scanner-corner {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-color: var(--primary);
+    border-style: solid;
+    border-width: 0;
+}
+
+.corner-tl {
+    top: 20px;
+    left: 20px;
+    border-top-width: 4px;
+    border-left-width: 4px;
+}
+
+.corner-tr {
+    top: 20px;
+    right: 20px;
+    border-top-width: 4px;
+    border-right-width: 4px;
+}
+
+.corner-bl {
+    bottom: 20px;
+    left: 20px;
+    border-bottom-width: 4px;
+    border-left-width: 4px;
+}
+
+.corner-br {
+    bottom: 20px;
+    right: 20px;
+    border-bottom-width: 4px;
+    border-right-width: 4px;
+}
+
+/* Scanner instructions */
+.scanner-instructions {
+    text-align: center;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    #reader {
+        max-width: 90%;
+        margin: 1.5rem auto;
+        padding: 15px;
+    }
+
+    #reader__scan_region {
+        min-height: 250px;
+    }
+
+    #qr-details-table {
+        width: 95%;
+        margin: 1.5rem auto;
+    }
+
+    #qr-details-table th,
+    #qr-details-table td {
+        padding: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .btn-confirm {
+        padding: 0.4rem 1rem;
+        font-size: 0.75rem;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    #qr-details-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    #qr-details-table th,
+    #qr-details-table td {
+        padding: 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-confirm {
+        padding: 0.3rem 0.8rem;
+        font-size: 0.7rem;
+    }
+}
+
+/* Animation for new scan */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#qr-details-table tbody tr {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Optional: Add a scan line animation */
+@keyframes scan {
+    0% {
+        transform: translateY(-100%);
+    }
+    100% {
+        transform: translateY(100%);
+    }
+}
+
+#reader video::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    animation: scan 2s linear infinite;
+    pointer-events: none;
+}
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#" class="logo">Nexus<span>Lib</span></a>
+        <div class="nav-links">
+            <a href="/api/user/home" class="btn-nav ">Dashboard</a>
+            <a href="/api/user/view-book" class="btn-nav">View Books</a>
+            <a href="/api/user/scanner" class="btn-nav">Scanner</a>
+            <a href="/api/user/status" class="btn-nav">Status</a>
+            <a href="/" class="btn-nav btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>User Scaniing Page</h1>
+        <p>Welcome back, Librarian. System status is nominal.</p>
+    </header>
+
+    
+    <div class="scanner-container">
+    <div id="reader" style="width:500px;"></div>
+    <div class="scanner-instructions">
+        <span>📷 Position QR code within the frame to scan</span>
+    </div>
+</div>
+
+    <table id="qr-details-table">
+        <thead>
+            <tr>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Genre</th>
+                <th>Language</th>
+                <th>Return Days</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        function handleQRData(qrText) {
+    const lines = qrText.split("\n");
+    const data = {};
+    lines.forEach(line => {
+        const [key, value] = line.split(":").map(s => s.trim());
+        data[key] = value;
+    });
+
+    const tbody = document.querySelector("#qr-details-table tbody");
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>${data["Book ID"] || ""}</td>
+        <td>${data["Title"] || ""}</td>
+        <td>${data["Author"] || ""}</td>
+        <td>${data["Genre"] || ""}</td>
+        <td>${data["Language"] || ""}</td>
+        <td>${data["Return Days"] || ""}</td>
+        <td>
+            <button class="btn-confirm">Confirm Booking</button>
+        </td>
+    `;
+
+    row.querySelector(".btn-confirm").addEventListener("click", async () => {
+        try {
+            const response = await fetch("/api/user/bookings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    id: data["Book ID"],
+                    title: data["Title"],
+                    author: data["Author"],
+                    genre: data["Genre"],
+                    language: data["Language"],
+                    returnDate: data["Return Days"]
+                })
+            });
+
+            if (!response.ok) throw new Error("Booking failed");
+
+            alert("Book confirmed and saved!");
+        } catch (err) {
+            console.error(err);
+            alert("Failed to confirm book");
+        }
+    });
+
+    tbody.appendChild(row);
+}
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+    const html5QrCode = new Html5Qrcode("reader");
+
+    const config = {
+        fps: 10,
+        qrbox: 250
+    };
+
+    Html5Qrcode.getCameras()
+        .then(devices => {
+            if (devices && devices.length) {
+                const cameraId = devices[0].id; 
+
+                html5QrCode.start(
+                    cameraId,
+                    config,
+                    (decodedText, decodedResult) => {
+                        console.log("QR Scanned:", decodedText);
+                        handleQRData(decodedText);
+                        html5QrCode.stop(); 
+                    },
+                    (errorMessage) => {
+                        
+                    }
+                );
+            } else {
+                alert("No camera found");
+            }
+        })
+        .catch(err => {
+            console.error("Camera error:", err);
+            alert("Camera permission denied or not available");
+        });
+
+});
+
+
+    </script>
+
+
+</body>
+</html>
